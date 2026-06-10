@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/flame-icon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content="Bharat Gas Agency CRM — Enterprise customer & operations management for LPG distributors" />
+    <meta name="keywords" content="Bharat Gas, LPG, CRM, gas agency, cylinder booking, West Bengal, Siliguri" />
+    <meta name="author" content="Aranya2801" />
+    <meta name="theme-color" content="#f97316" />
+
+    <!-- Open Graph -->
+    <meta property="og:title" content="Bharat Gas Agency CRM" />
+    <meta property="og:description" content="Enterprise CRM for Bharat Gas LPG distributors" />
+    <meta property="og:type" content="website" />
+
+    <!-- Preconnect fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+
+    <title>Bharat Gas Agency CRM</title>
+
+    <style>
+      /* Critical loading screen */
+      #app-loading {
+        position: fixed; inset: 0;
+        display: flex; align-items: center; justify-content: center;
+        background: #0a0f1a;
+        z-index: 9999;
+        transition: opacity 0.4s ease;
+      }
+      #app-loading.fade-out { opacity: 0; pointer-events: none; }
+      .loading-logo {
+        display: flex; flex-direction: column; align-items: center; gap: 16px;
+      }
+      .loading-flame {
+        width: 56px; height: 56px;
+        background: linear-gradient(135deg, #f97316, #ff6b00);
+        border-radius: 16px;
+        display: flex; align-items: center; justify-content: center;
+        font-size: 28px;
+        animation: loadPulse 1.2s ease-in-out infinite alternate;
+        box-shadow: 0 0 32px rgba(249,115,22,0.5);
+      }
+      .loading-title {
+        font-family: 'Sora', 'Segoe UI', sans-serif;
+        font-size: 20px; font-weight: 700; color: white; letter-spacing: -0.02em;
+      }
+      .loading-sub {
+        font-size: 12px; color: rgba(255,255,255,0.4);
+        font-family: 'Plus Jakarta Sans', sans-serif;
+      }
+      .loading-bar {
+        width: 120px; height: 3px; background: rgba(255,255,255,0.1);
+        border-radius: 99px; overflow: hidden; margin-top: 4px;
+      }
+      .loading-bar-fill {
+        height: 100%; background: linear-gradient(90deg, #f97316, #ff6b00);
+        border-radius: 99px;
+        animation: loadBar 1.5s ease-in-out infinite;
+      }
+      @keyframes loadPulse {
+        from { transform: scale(1); box-shadow: 0 0 20px rgba(249,115,22,0.4); }
+        to   { transform: scale(1.08); box-shadow: 0 0 40px rgba(249,115,22,0.7); }
+      }
+      @keyframes loadBar {
+        0%   { width: 0%;   transform: translateX(0); }
+        50%  { width: 100%; transform: translateX(0); }
+        100% { width: 0%;   transform: translateX(120px); }
+      }
+    </style>
+  </head>
+  <body>
+    <!-- Splash screen -->
+    <div id="app-loading">
+      <div class="loading-logo">
+        <div class="loading-flame">🔥</div>
+        <div>
+          <div class="loading-title">Bharat Gas Agency CRM</div>
+          <div class="loading-sub">Powering your agency operations</div>
+        </div>
+        <div class="loading-bar"><div class="loading-bar-fill"></div></div>
+      </div>
+    </div>
+
+    <div id="root"></div>
+
+    <script>
+      // Remove splash after app boots
+      window.addEventListener('load', () => {
+        setTimeout(() => {
+          const el = document.getElementById('app-loading');
+          if (el) { el.classList.add('fade-out'); setTimeout(() => el.remove(), 400); }
+        }, 600);
+      });
+    </script>
+
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
