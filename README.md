@@ -1,342 +1,117 @@
-<div align="center">
+# Bharat Gas Agency CRM
 
-<img src="https://img.shields.io/badge/React-18.3-61DAFB?style=for-the-badge&logo=react&logoColor=white" />
-<img src="https://img.shields.io/badge/TypeScript-5.5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" />
-<img src="https://img.shields.io/badge/Vite-5.3-646CFF?style=for-the-badge&logo=vite&logoColor=white" />
-<img src="https://img.shields.io/badge/Tailwind_CSS-3.4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" />
-<img src="https://img.shields.io/badge/License-MIT-f97316?style=for-the-badge" />
+A booking, delivery and stock tool for a Bharat Gas LPG distributor, plus the models behind it: refill forecasting, a score for domestic cylinders that are probably going to commercial use, delivery trip planning, and reorder points.
 
-<br /><br />
+It is modelled on how a distributorship in Siliguri runs day to day. Everything runs in the browser. There is no backend, and the demo data is simulated (no real customer is in this repo).
 
-# 🔥 Bharat Gas Agency CRM
+![Dashboard](docs/screenshots/dashboard.png)
 
-### Enterprise-grade Customer Relationship & Operations Management System  
-### for Bharat Gas (LPG) Distributors
+## What it does
 
-**Built for real daily operations at a Bharat Gas agency in Siliguri, West Bengal**
+Day-to-day work:
 
-[Live Demo](#) · [Documentation](#documentation) · [Report Bug](https://github.com/Aranya2801/Bharat-Gas-Agency-CRM/issues) · [Request Feature](https://github.com/Aranya2801/Bharat-Gas-Agency-CRM/issues)
+- Customers: register connections (domestic, PMUY, commercial, DBC), KYC status, block or unblock, CSV export.
+- Bookings: one open booking per connection, minimum gap between refills (15 days single cylinder, 7 days DBC), cancel, deliver with the customer's 4-digit code, GST invoice as PDF (5% domestic, 18% commercial, split into CGST and SGST).
+- Delivery trips: groups the waiting bookings into vehicle trips and sends a trip out with one click.
+- Stock: full, empty and defective cylinders per size, receipts from the plant, and a suggested minimum stock level.
+- Roles: admin, operator and delivery staff see different pages.
 
-</div>
+The modelling side:
 
----
+| Where | What | Compared with |
+|---|---|---|
+| Dashboard, customer card | Next refill date with an 80% range, chance of booking in the next few days | "same as last time", customer average, EWMA, gradient boosting |
+| Dashboard | Homes likely to run out in the next 3 days (SMS reminder list) | |
+| Customers, Insights | Domestic connections that burn far more gas than similar homes and book like clockwork | the 12-refills-a-year rule, isolation forest |
+| Delivery trips | Clarke-Wright savings + 2-opt | nearest-stop-first |
+| Stock | Reorder point from the refill forecasts | a week of sales, 28-day moving average |
 
-## 📋 Table of Contents
+Results on five simulated books of 1,500 connections each (details in [research/paper.md](research/paper.md)):
 
-- [Overview](#-overview)
-- [Features](#-features)
-- [Tech Stack](#-tech-stack)
-- [Project Structure](#-project-structure)
-- [Quick Start](#-quick-start)
-- [Demo Accounts](#-demo-accounts)
-- [Data Files](#-data-files)
-- [Architecture](#-architecture)
-- [Screenshots](#-screenshots)
-- [Roadmap](#-roadmap)
-- [Contributing](#-contributing)
-- [License](#-license)
+| | Baseline | This project |
+|---|---|---|
+| Next-refill error (MAE, days) | 10.97 (same as last gap) | 8.05 |
+| Diverters found in first 60 visits | 67% (quota rule) | 89% |
+| Delivery km per day | 67.0 (nearest stop first) | 53.7 |
+| Stock-out rate at a 95% target | 6.8% (moving average) | 1.5% |
 
----
+The diversion numbers are against planted diverters in the simulator, so treat them as a sanity check rather than a field result. The paper explains why.
 
-## 🌟 Overview
+## Screenshots
 
-**Bharat Gas Agency CRM** is a production-ready, full-featured management platform designed specifically for Bharat Gas LPG distributors across India. Built with MIT-level engineering standards, it covers the complete operational lifecycle of a gas agency — from customer onboarding and KYC management to cylinder booking, delivery tracking, inventory control, subsidy management, invoicing, and analytics.
+| Delivery trips | Insights |
+|---|---|
+| ![Trips](docs/screenshots/trips.png) | ![Insights](docs/screenshots/insights.png) |
 
-> This is a **real operational tool** — not a demo project. It is actively used for managing daily gas agency operations in Siliguri, West Bengal.
+![Customer card](docs/screenshots/customer.png)
 
----
+## Running it
 
-## ✨ Features
-
-### 👥 Customer Management
-- Complete customer registry with LPG Consumer Numbers
-- Category support: Domestic, Commercial, Industrial
-- KYC document management (Aadhar, PAN, Ration Card, Voter ID)
-- Subsidy tracking: BPL, PMUY, Regular
-- Bank account linkage for subsidy transfers
-- Advanced search, filter, and sort
-- Bulk export to Excel (.xlsx)
-- Customer detail side panel with booking history
-
-### 📦 Order & Booking Management
-- Multi-type order support: Regular, Emergency, Advance, Commercial, New Connection
-- Real-time order status pipeline: Pending → Confirmed → Out for Delivery → Delivered
-- Priority levels: Low / Normal / High / Emergency
-- OTP-based delivery verification
-- Payment tracking: Cash, UPI, Net Banking, Card, Cheque, Credit
-- Automatic subsidy deduction
-- Invoice auto-generation
-
-### 🏭 Inventory Management
-- Live cylinder stock tracking per type
-- Radial gauge charts for visual stock monitoring
-- Automatic low-stock alerts with reorder levels
-- Stock adjustment with reason tracking (Receipt, Delivery, Return, Condemnation)
-- Cylinder categories: Full, Empty, Defective, In-Transit, With Customers
-
-### 📊 Reports & Analytics
-- Monthly revenue trend charts (AreaChart)
-- Daily order trend (14-day BarChart)
-- Customer category & subsidy distribution (PieCharts)
-- Payment method breakdown
-- One-click PDF export (jsPDF + autoTable)
-- Full Excel export with 3 sheets (Revenue / Orders / Customers)
-- KPI cards with growth indicators
-
-### 🖨️ Billing & Invoicing
-- Auto-generated invoices with GST breakdown (CGST + SGST)
-- Subsidy deduction on invoice
-- Professional invoice PDF with agency branding
-- Payment status tracking
-
-### ⚙️ Settings
-- Agency profile & GST configuration
-- Cylinder pricing management
-- Delivery slot & OTP configuration
-- Notification preferences (SMS, Email, WhatsApp, Push)
-- Security: 2FA, session timeout, login alerts
-- Dark / Light mode
-- Language: English / Hindi / Bengali
-
-### 🔐 Authentication
-- Role-based access control: Super Admin, Admin, Manager, Operator, Delivery Agent, Accountant, Viewer
-- Demo accounts for all roles
-- JWT token management
-- Protected routes
-
----
-
-## 🛠️ Tech Stack
-
-| Layer          | Technology                                      |
-|----------------|-------------------------------------------------|
-| UI Framework   | React 18 + TypeScript 5.5                       |
-| Build Tool     | Vite 5.3 (< 500ms HMR)                         |
-| Styling        | Tailwind CSS 3.4 + Custom CSS Variables         |
-| State Management | Zustand 4.5 + Immer (immutable updates)      |
-| Data Fetching  | TanStack React Query 5                          |
-| Forms          | React Hook Form 7 + Zod validation              |
-| Charts         | Recharts 2.12 (Area, Bar, Line, Pie, Radial)   |
-| Animations     | Framer Motion 11                                |
-| Tables         | TanStack Table 8 (virtual scrolling)            |
-| PDF Export     | jsPDF + jsPDF-AutoTable                         |
-| Excel Export   | SheetJS (xlsx)                                  |
-| Local Storage  | Dexie (IndexedDB) + LocalForage                 |
-| Routing        | React Router DOM 6                              |
-| Icons          | Lucide React                                    |
-| Notifications  | React Hot Toast                                 |
-| Testing        | Vitest + Testing Library + Playwright           |
-| Linting        | ESLint + Prettier + TypeScript strict mode      |
-
----
-
-## 📁 Project Structure
-
-```
-Bharat-Gas-Agency-CRM/
-├── src/
-│   ├── components/
-│   │   ├── UI/
-│   │   │   ├── Sidebar.tsx          # Collapsible navigation sidebar
-│   │   │   └── Header.tsx           # Top header with search & profile
-│   │   ├── Dashboard/               # Dashboard widgets
-│   │   ├── Customers/               # Customer components
-│   │   ├── Orders/                  # Order components
-│   │   ├── Inventory/               # Inventory components
-│   │   ├── Reports/                 # Report components
-│   │   └── Auth/                    # Auth components
-│   ├── pages/
-│   │   ├── LoginPage.tsx            # Animated login with demo accounts
-│   │   ├── DashboardPage.tsx        # Main analytics dashboard
-│   │   ├── CustomersPage.tsx        # Full CRUD customer management
-│   │   ├── OrdersPage.tsx           # Order booking & tracking
-│   │   ├── InventoryPage.tsx        # Cylinder stock management
-│   │   ├── ReportsPage.tsx          # Analytics + PDF/Excel export
-│   │   └── SettingsPage.tsx         # Agency & user settings
-│   ├── store/
-│   │   └── index.ts                 # Zustand store (auth, UI, data slices)
-│   ├── services/
-│   │   ├── dataService.ts           # API service layer (pluggable)
-│   │   └── pdfService.ts            # PDF generation (jsPDF)
-│   ├── utils/
-│   │   └── index.ts                 # 40+ utility functions
-│   ├── types/
-│   │   └── index.ts                 # 50+ TypeScript interfaces
-│   ├── hooks/                       # Custom React hooks
-│   ├── App.tsx                      # Router + layout
-│   ├── main.tsx                     # Entry point
-│   └── index.css                    # Design system CSS
-├── data/
-│   ├── customers.json               # Sample customer data (8 records)
-│   ├── orders.json                  # Sample order data (6 records)
-│   └── inventory.json               # Sample inventory (4 cylinder types)
-├── tests/
-│   ├── unit/                        # Vitest unit tests
-│   └── integration/                 # Integration tests
-├── .github/
-│   └── workflows/
-│       └── ci.yml                   # GitHub Actions CI pipeline
-├── docs/                            # Documentation
-├── public/
-│   └── assets/                      # Static assets
-├── index.html                       # App entry (with loading screen)
-├── vite.config.ts
-├── tailwind.config.js
-├── tsconfig.json
-├── package.json
-└── LICENSE                          # MIT License
-```
-
----
-
-## 🚀 Quick Start
-
-### Prerequisites
-- Node.js >= 18.0.0
-- npm >= 9.0.0
-
-### Installation
+Needs Node 18 or newer.
 
 ```bash
-# 1. Clone the repository
 git clone https://github.com/Aranya2801/Bharat-Gas-Agency-CRM.git
 cd Bharat-Gas-Agency-CRM
-
-# 2. Install dependencies
 npm install
-
-# 3. Start development server
-npm run dev
-# Opens at http://localhost:3000
-
-# 4. Build for production
-npm run build
-
-# 5. Preview production build
-npm run preview
+npm run dev          # http://localhost:3000
 ```
 
-### Available Scripts
+Demo logins (also on the login page as buttons):
+
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@bharatgas.in | admin123 |
+| Operator | operator@bharatgas.in | operator123 |
+| Delivery | agent@bharatgas.in | agent123 |
+
+Changes are kept in your browser's localStorage. Settings has a button to reset the demo data.
+
+Other scripts:
 
 ```bash
-npm run dev           # Start dev server (Vite HMR)
-npm run build         # TypeScript check + production build
-npm run preview       # Preview production build
-npm run lint          # ESLint check
-npm run lint:fix      # Auto-fix lint issues
-npm run format        # Prettier format
-npm run type-check    # TypeScript type check only
-npm test              # Run unit tests (Vitest)
-npm run test:watch    # Watch mode tests
-npm run test:coverage # Coverage report
-npm run test:e2e      # Playwright end-to-end tests
+npm test             # vitest: models, GST split, booking rules
+npm run lint
+npm run build        # static build in dist/, works from any folder (hash routing)
 ```
 
----
+### Experiments
 
-## 🔑 Demo Accounts
-
-| Role             | Email                        | Password      |
-|------------------|------------------------------|---------------|
-| **Admin**        | admin@bharatgas.in           | admin123      |
-| **Manager**      | manager@bharatgas.in         | manager123    |
-| **Operator**     | operator@bharatgas.in        | operator123   |
-| **Delivery Agent** | agent@bharatgas.in         | agent123      |
-
-> Click any demo account button on the login page to auto-fill credentials.
-
----
-
-## 📂 Data Files
-
-The `data/` directory contains sample JSON data for local development:
-
-| File                   | Description                          | Records |
-|------------------------|--------------------------------------|---------|
-| `data/customers.json`  | Sample Siliguri customer data        | 8       |
-| `data/orders.json`     | Sample LPG orders with all statuses  | 6       |
-| `data/inventory.json`  | Cylinder stock for 4 types           | 4       |
-
-> **For production**: Replace `src/services/dataService.ts` fetch calls with your real API endpoints. The service layer is fully abstracted.
-
----
-
-## 🏗️ Architecture
-
-```
-┌──────────────────────────────────────────────────┐
-│                   React UI Layer                  │
-│  Pages → Components → Hooks → Utils              │
-├──────────────────────────────────────────────────┤
-│              State Management (Zustand)           │
-│  Auth | UI | Customers | Orders | Inventory      │
-├──────────────────────────────────────────────────┤
-│           Service Layer (dataService.ts)          │
-│  CustomerService | OrderService | InventoryService│
-├──────────────────────────────────────────────────┤
-│              Data Layer                           │
-│  Local JSON (dev) → REST API (production)        │
-└──────────────────────────────────────────────────┘
+```bash
+npm run export-data                    # simulated books -> research/data/seed_1..5
+pip install -r research/requirements.txt
+python research/run_all.py             # about a minute, writes research/results and research/figures
+python research/run_all.py routing     # or just one experiment
 ```
 
-### Key Design Decisions
-- **Zustand + Immer** for predictable, immutable state updates
-- **Service abstraction** — swap local JSON for real API with zero UI changes
-- **TypeScript strict mode** — 50+ interfaces, zero `any` types
-- **CSS Variables** — full dark mode support without JavaScript
-- **Code splitting** — all pages are lazy-loaded for fast initial load
-- **Offline-first** — Zustand persists critical data to localStorage
+The Python code in `research/lpg.py` is a port of `src/lib`, so the numbers in the paper and on the Insights page come from the same methods.
 
----
+## Layout
 
-## 🗺️ Roadmap
+```
+src/
+  lib/
+    forecast.ts      refill gap model (pooled lognormal + month effects), due probabilities, hold-out test
+    diversion.ts     peer-group burn rate and regularity scores
+    routing.ts       nearest neighbour, Clarke-Wright, 2-opt
+    inventory.ts     reorder point from per-customer booking probabilities
+    billing.ts       GST split, invoice numbers
+    invoice.ts       PDF invoice (jsPDF)
+    stats.ts         normal CDF/inverse, MAD, seeded RNG
+  data/generate.ts   the simulator (consumption model is described at the top of the file)
+  store/             zustand store; saves only your edits on top of the generated data
+  pages/             one file per screen
+tests/               vitest
+research/            experiments, results, figures, paper.md
+scripts/             CSV export for the experiments
+```
 
-- [x] Authentication & role-based access
-- [x] Customer CRUD with KYC management
-- [x] Order booking & status pipeline
-- [x] Inventory management with gauges
-- [x] Analytics dashboard with charts
-- [x] PDF & Excel export
-- [x] Settings panel
-- [ ] Deliveries module (route optimization)
-- [ ] Billing & invoices module
-- [ ] Complaints & ticketing
-- [ ] WhatsApp/SMS notification integration
-- [ ] Mobile PWA support
-- [ ] Real-time updates (WebSocket)
-- [ ] Multi-branch support
-- [ ] Subsidy reconciliation module
-- [ ] Government portal integration (DBTL)
-- [ ] Hindi / Bengali UI localization
+## Things I would do next
 
----
+- A small Node or FastAPI backend with Postgres, so more than one person can use it, and a proper login.
+- Real road distances (OSRM) and time windows for the trip planner.
+- Treat customers who stop booking as censored data instead of dropping them.
+- Try the models on real booking history. The forecasting part only needs booking dates, so even an export from the distributor software would do.
 
-## 🤝 Contributing
+## License
 
-Contributions are welcome! Please follow these steps:
-
-1. Fork the repository
-2. Create a feature branch: `git checkout -b feature/amazing-feature`
-3. Commit with conventional commits: `git commit -m 'feat: add amazing feature'`
-4. Push: `git push origin feature/amazing-feature`
-5. Open a Pull Request
-
-Please ensure all tests pass and TypeScript compiles without errors.
-
----
-
-## 📄 License
-
-This project is licensed under the **MIT License** — see the [LICENSE](LICENSE) file for details.
-
----
-
-<div align="center">
-
-**Built with ❤️ for Bharat Gas Agencies across India**
-
-Made by [Aranya2801](https://github.com/Aranya2801) · Siliguri, West Bengal
-
-⭐ Star this repo if it helps your agency operations!
-
-</div>
+MIT
