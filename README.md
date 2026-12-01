@@ -47,7 +47,7 @@ The diversion numbers are against planted diverters in the simulator, so treat t
 
 ## Running it
 
-Needs Node 18 or newer.
+Needs Node 20.19 or newer (22 LTS works).
 
 ```bash
 git clone https://github.com/Aranya2801/Bharat-Gas-Agency-CRM.git

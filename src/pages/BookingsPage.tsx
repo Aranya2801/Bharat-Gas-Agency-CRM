@@ -4,7 +4,6 @@ import { FileText, Plus, Search } from 'lucide-react';
 import { useStore } from '@/store';
 import { addDays, fmtDate, fmtINR, todayISO } from '@/lib/dates';
 import { downloadCsv } from '@/lib/csv';
-import { invoicePdf } from '@/lib/invoice';
 import { Field, Modal, PageHeader, Pager, StatusBadge } from '@/components/ui';
 import type { Booking, BookingStatus, PaymentMode } from '@/types';
 
@@ -16,7 +15,9 @@ export default function BookingsPage() {
   const settings = useStore((s) => s.settings);
   const role = useStore((s) => s.user!.role);
   const cancel = useStore((s) => s.cancel);
-  const [status, setStatus] = useState<BookingStatus | ''>(role === 'delivery' ? 'out_for_delivery' : '');
+  const [status, setStatus] = useState<BookingStatus | ''>(
+    role === 'delivery' ? 'out_for_delivery' : ''
+  );
   const [range, setRange] = useState(7);
   const [q, setQ] = useState('');
   const [page, setPage] = useState(0);
@@ -38,7 +39,12 @@ export default function BookingsPage() {
       if (status && b.status !== status) continue;
       if (s) {
         const c = cmap.get(b.customerId);
-        if (!(b.id.toLowerCase().includes(s) || c?.name.toLowerCase().includes(s) || c?.consumerNo.includes(s))) continue;
+        if (!(
+          b.id.toLowerCase().includes(s) ||
+          c?.name.toLowerCase().includes(s) ||
+          c?.consumerNo.includes(s)
+        ))
+          continue;
       }
       out.push(b);
     }
@@ -60,7 +66,11 @@ export default function BookingsPage() {
               onClick={() =>
                 downloadCsv(
                   `bookings-${today}.csv`,
-                  rows.map((b) => ({ ...b, consumerNo: cmap.get(b.customerId)?.consumerNo, name: cmap.get(b.customerId)?.name }))
+                  rows.map((b) => ({
+                    ...b,
+                    consumerNo: cmap.get(b.customerId)?.consumerNo,
+                    name: cmap.get(b.customerId)?.name,
+                  }))
                 )
               }
             >
@@ -78,16 +88,29 @@ export default function BookingsPage() {
       <div className="card mb-3 flex flex-wrap gap-2 p-3">
         <div className="relative min-w-[200px] flex-1">
           <Search size={16} className="absolute left-2.5 top-2.5 text-slate-400" />
-          <input className="input pl-8" placeholder="Booking id, name or consumer no." value={q} onChange={(e) => (setQ(e.target.value), setPage(0))} />
+          <input
+            className="input pl-8"
+            placeholder="Booking id, name or consumer no."
+            value={q}
+            onChange={(e) => (setQ(e.target.value), setPage(0))}
+          />
         </div>
-        <select className="input w-auto" value={status} onChange={(e) => (setStatus(e.target.value as BookingStatus | ''), setPage(0))}>
+        <select
+          className="input w-auto"
+          value={status}
+          onChange={(e) => (setStatus(e.target.value as BookingStatus | ''), setPage(0))}
+        >
           <option value="">All statuses</option>
           <option value="booked">Booked</option>
           <option value="out_for_delivery">Out for delivery</option>
           <option value="delivered">Delivered</option>
           <option value="cancelled">Cancelled</option>
         </select>
-        <select className="input w-auto" value={range} onChange={(e) => (setRange(Number(e.target.value)), setPage(0))}>
+        <select
+          className="input w-auto"
+          value={range}
+          onChange={(e) => (setRange(Number(e.target.value)), setPage(0))}
+        >
           <option value={1}>Today</option>
           <option value={7}>Last 7 days</option>
           <option value={30}>Last 30 days</option>
@@ -126,11 +149,16 @@ export default function BookingsPage() {
                   <td className="tabular-nums">{fmtINR(b.amount)}</td>
                   <td>
                     <StatusBadge status={b.status} />
-                    {b.agent && b.status === 'out_for_delivery' && <div className="mt-0.5 text-xs text-slate-500">{b.agent}</div>}
+                    {b.agent && b.status === 'out_for_delivery' && (
+                      <div className="mt-0.5 text-xs text-slate-500">{b.agent}</div>
+                    )}
                   </td>
                   <td className="whitespace-nowrap text-right">
                     {b.status === 'out_for_delivery' && (
-                      <button className="btn-primary px-2 py-1 text-xs" onClick={() => setDelivering(b)}>
+                      <button
+                        className="btn-primary px-2 py-1 text-xs"
+                        onClick={() => setDelivering(b)}
+                      >
                         Deliver
                       </button>
                     )}
@@ -145,7 +173,15 @@ export default function BookingsPage() {
                       </button>
                     )}
                     {b.status === 'delivered' && c && (
-                      <button className="btn-ghost px-2 py-1 text-xs" onClick={() => invoicePdf(b, c, settings)} title="Download invoice">
+                      <button
+                        className="btn-ghost px-2 py-1 text-xs"
+                        onClick={() =>
+                          import('@/lib/invoice')
+                            .then((m) => m.invoicePdf(b, c, settings))
+                            .catch(() => toast.error('Could not create the PDF'))
+                        }
+                        title="Download invoice"
+                      >
                         <FileText size={14} /> Invoice
                       </button>
                     )}
@@ -174,7 +210,11 @@ function NewBooking({ open, onClose }: { open: boolean; onClose: () => void }) {
   const matches = useMemo(() => {
     const s = q.trim().toLowerCase();
     if (s.length < 2) return [];
-    return customers.filter((c) => c.name.toLowerCase().includes(s) || c.consumerNo.includes(s) || c.phone.includes(s)).slice(0, 8);
+    return customers
+      .filter(
+        (c) => c.name.toLowerCase().includes(s) || c.consumerNo.includes(s) || c.phone.includes(s)
+      )
+      .slice(0, 8);
   }, [q, customers]);
   const c = customers.find((x) => x.id === picked);
 
@@ -195,14 +235,26 @@ function NewBooking({ open, onClose }: { open: boolean; onClose: () => void }) {
   return (
     <Modal open={open} onClose={onClose} title="New booking">
       <Field label="Find customer">
-        <input className="input" autoFocus placeholder="Type name, consumer no. or phone" value={q} onChange={(e) => (setQ(e.target.value), setPicked(null))} />
+        <input
+          className="input"
+          autoFocus
+          placeholder="Type name, consumer no. or phone"
+          value={q}
+          onChange={(e) => (setQ(e.target.value), setPicked(null))}
+        />
       </Field>
       {!picked && matches.length > 0 && (
         <ul className="mt-1 divide-y divide-slate-100 rounded-lg border border-slate-200 text-sm dark:divide-slate-800 dark:border-slate-800">
           {matches.map((m) => (
             <li key={m.id}>
-              <button className="w-full px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800" onClick={() => (setPicked(m.id), setQ(m.name))}>
-                {m.name} <span className="text-xs text-slate-500">{m.consumerNo} · {m.ward}</span>
+              <button
+                className="w-full px-3 py-2 text-left hover:bg-slate-50 dark:hover:bg-slate-800"
+                onClick={() => (setPicked(m.id), setQ(m.name))}
+              >
+                {m.name}{' '}
+                <span className="text-xs text-slate-500">
+                  {m.consumerNo} · {m.ward}
+                </span>
               </button>
             </li>
           ))}
@@ -215,7 +267,15 @@ function NewBooking({ open, onClose }: { open: boolean; onClose: () => void }) {
             {c.cylinder} kg {c.category}
           </div>
           <Field label="Quantity">
-            <input className="input" type="number" min={1} max={c.category === 'commercial' ? 10 : 1} value={qty} onChange={(e) => setQty(Math.max(1, Number(e.target.value)))} disabled={c.category !== 'commercial'} />
+            <input
+              className="input"
+              type="number"
+              min={1}
+              max={c.category === 'commercial' ? 10 : 1}
+              value={qty}
+              onChange={(e) => setQty(Math.max(1, Number(e.target.value)))}
+              disabled={c.category !== 'commercial'}
+            />
           </Field>
         </div>
       )}
@@ -243,15 +303,29 @@ function DeliverDialog({ booking, onClose }: { booking: Booking; onClose: () => 
   };
   return (
     <Modal open onClose={onClose} title={`Deliver ${booking.id}`}>
-      <p className="mb-3 text-sm text-slate-500">Ask the customer for the 4-digit delivery code sent to their phone.</p>
+      <p className="mb-3 text-sm text-slate-500">
+        Ask the customer for the 4-digit delivery code sent to their phone.
+      </p>
       {/* the demo has no SMS gateway, so show the code to whoever is testing */}
-      <p className="mb-3 rounded bg-slate-100 px-2 py-1 text-xs text-slate-500 dark:bg-slate-800">Demo: code is {booking.otp}</p>
+      <p className="mb-3 rounded bg-slate-100 px-2 py-1 text-xs text-slate-500 dark:bg-slate-800">
+        Demo: code is {booking.otp}
+      </p>
       <div className="grid grid-cols-2 gap-3">
         <Field label="Delivery code">
-          <input className="input tracking-widest" inputMode="numeric" maxLength={4} value={otp} onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))} />
+          <input
+            className="input tracking-widest"
+            inputMode="numeric"
+            maxLength={4}
+            value={otp}
+            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ''))}
+          />
         </Field>
         <Field label="Payment">
-          <select className="input" value={pay} onChange={(e) => setPay(e.target.value as PaymentMode)}>
+          <select
+            className="input"
+            value={pay}
+            onChange={(e) => setPay(e.target.value as PaymentMode)}
+          >
             <option value="cash">Cash</option>
             <option value="upi">UPI</option>
             <option value="card">Card</option>

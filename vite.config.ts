@@ -11,12 +11,17 @@ export default defineConfig({
     },
   },
   build: {
-    rollupOptions: {
+    // jspdf is ~800 kB but only loads when someone downloads an invoice
+    chunkSizeWarningLimit: 900,
+    rolldownOptions: {
       output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom', 'react-router-dom'],
-          charts: ['recharts'],
-          pdf: ['jspdf', 'jspdf-autotable'],
+        // keep the heavy libraries out of the main bundle so the login page loads fast
+        manualChunks(id: string) {
+          if (!id.includes('node_modules')) return undefined;
+          if (/[\\/](jspdf|jspdf-autotable|html2canvas|dompurify|canvg)[\\/]/.test(id)) return 'pdf';
+          if (/[\\/](recharts|d3-[a-z]+|victory-vendor)[\\/]/.test(id)) return 'charts';
+          if (/[\\/](react|react-dom|react-router|react-router-dom|scheduler)[\\/]/.test(id)) return 'vendor';
+          return undefined;
         },
       },
     },
