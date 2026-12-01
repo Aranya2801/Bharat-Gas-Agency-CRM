@@ -47,3 +47,8 @@ playwright/.cache/
 .eslintcache
 .tsbuildinfo
 *.tsbuildinfo
+
+# experiment inputs, regenerate with npm run export-data
+research/data/
+__pycache__/
+.venv/
