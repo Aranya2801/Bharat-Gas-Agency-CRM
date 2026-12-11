@@ -4,6 +4,8 @@ import react from '@vitejs/plugin-react';
 import { fileURLToPath, URL } from 'node:url';
 
 export default defineConfig({
+  // relative paths, so the same build works on GitHub Pages under /Bharat-Gas-Agency-CRM/
+  base: './',
   plugins: [react()],
   resolve: {
     alias: {

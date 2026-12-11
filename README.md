@@ -4,6 +4,8 @@ A booking, delivery and stock tool for a Bharat Gas LPG distributor, plus the mo
 
 It is modelled on how a distributorship in Siliguri runs day to day. Everything runs in the browser. There is no backend, and the demo data is simulated (no real customer is in this repo).
 
+Live demo: https://aranya2801.github.io/Bharat-Gas-Agency-CRM/ (sign in with one of the demo logins listed under [Running it](#running-it)).
+
 ![Dashboard](docs/screenshots/dashboard.png)
 
 ## What it does
